@@ -1,6 +1,6 @@
-import {ArrowDownToLine, ArrowUp, ArrowUpRight, FileText, Lock, Mail, MapPin, MessageCircle, Phone} from 'lucide-react';
+import {ArrowDownToLine, ArrowUp, ArrowUpRight, FileText, Lock, Mail, MapPin, MessageCircle, Phone, SlidersHorizontal} from 'lucide-react';
 import {motion} from 'motion/react';
-import {PROFILE} from '../data/resumeData';
+import {usePortfolioData} from '../context/PortfolioContext';
 import type {VideoReelMode} from '../data/themes';
 import {AmbientTechVideoReel} from './AmbientTechVideoReel';
 import {DanceFloat, MagneticWrap, SpotlightSurface} from './MotionPrimitives';
@@ -28,6 +28,7 @@ interface FooterProps {
   onOpenResumeModal: () => void;
   onSelectTechFilter: (query: string) => void;
   onOpenOwnerAlerts: () => void;
+  onOpenAdmin: () => void;
   videoReelMode: VideoReelMode;
   accentColor: string;
   danceAmplitude?: number;
@@ -38,11 +39,14 @@ export function Footer({
   onOpenResumeModal,
   onSelectTechFilter,
   onOpenOwnerAlerts,
+  onOpenAdmin,
   videoReelMode,
   accentColor,
   danceAmplitude = 4,
   danceDuration = 4.2,
 }: FooterProps) {
+  const {profile} = usePortfolioData();
+
   function scrollToTop() {
     window.scrollTo({top: 0, behavior: 'smooth'});
   }
@@ -67,10 +71,10 @@ export function Footer({
               <span className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                 <BrandMonogram className="h-8 w-8" />
               </span>
-              <span>{PROFILE.name}</span>
+              <span>{profile.name}</span>
             </a>
             <p className="mt-3 text-sm leading-relaxed text-[var(--contrast-muted)]">
-              {PROFILE.title} building scalable .NET 9 &amp; .NET 6 APIs, Angular applications,
+              {profile.title} building scalable .NET 9 &amp; .NET 6 APIs, Angular applications,
               and high-performance SQL Server &amp; PostgreSQL backends.
             </p>
           </div>
@@ -78,7 +82,7 @@ export function Footer({
           <div className="flex flex-wrap items-center gap-3">
             <MagneticWrap strength={0.2}>
               <a
-                href={PROFILE.resumePdfUrl}
+                href={profile.resumePdfUrl}
                 download="Pranami_Sachin_Resume.pdf"
                 className="group inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4.5 py-2.5 text-xs font-semibold text-[var(--accent-fg)] transition-all duration-200 hover:bg-[var(--accent-hover)] whitespace-nowrap shrink-0"
               >
@@ -170,28 +174,28 @@ export function Footer({
             <SpotlightSurface variant="contrast" hoverLift={-3} className="mt-4 p-5">
               <div className="space-y-3.5 text-xs">
                 <a
-                  href={`mailto:${PROFILE.email}`}
+                  href={`mailto:${profile.email}`}
                   className="group flex items-center gap-3 text-[var(--contrast-text)] transition-colors hover:text-[var(--accent)]"
                 >
                   <Mail className="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-200 group-hover:scale-110" />
-                  <span className="truncate font-medium">{PROFILE.email}</span>
+                  <span className="truncate font-medium">{profile.email}</span>
                 </a>
                 <a
-                  href={`tel:${PROFILE.phone.replace(/\s+/g, '')}`}
+                  href={`tel:${profile.phone.replace(/\s+/g, '')}`}
                   className="group flex items-center gap-3 tabular-nums text-[var(--contrast-text)] transition-colors hover:text-[var(--accent)]"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-200 group-hover:scale-110" />
-                  <span className="font-medium">{PROFILE.phone}</span>
+                  <span className="font-medium">{profile.phone}</span>
                 </a>
                 <div className="flex items-center gap-3 text-[var(--contrast-muted)]">
                   <MapPin className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-                  <span>{PROFILE.location}</span>
+                  <span>{profile.location}</span>
                 </div>
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-[var(--contrast-border)] pt-4 text-xs font-semibold">
                 <a
-                  href={`https://wa.me/${PROFILE.phone.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Sachin! I visited your .NET & Angular developer portfolio and would like to connect.')}`}
+                  href={`https://wa.me/${profile.phone.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Sachin! I visited your .NET & Angular developer portfolio and would like to connect.')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-1.5 text-emerald-400 transition-colors hover:text-emerald-300"
@@ -200,7 +204,7 @@ export function Footer({
                   WhatsApp
                 </a>
                 <a
-                  href={PROFILE.linkedinUrl}
+                  href={profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-1 text-[var(--contrast-text)] transition-colors hover:text-[var(--accent)]"
@@ -209,7 +213,7 @@ export function Footer({
                   <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
                 <a
-                  href={PROFILE.portfolioUrl}
+                  href={profile.portfolioUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-1 text-[var(--contrast-text)] transition-colors hover:text-[var(--accent)]"
@@ -225,20 +229,29 @@ export function Footer({
         {/* Quiet Bottom Copyright Strip */}
         <div className="flex flex-col items-start justify-between gap-3 border-t border-[var(--contrast-border)] pt-6 text-xs text-[var(--contrast-muted)] sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {PROFILE.name}. Full-Stack Software Engineer.
+            © {new Date().getFullYear()} {profile.name}. Full-Stack Software Engineer.
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <p className="font-mono text-[11px]">
               Modasa, Gujarat, India · Full-Stack .NET &amp; Angular Engineer
             </p>
             <button
               type="button"
               onClick={onOpenOwnerAlerts}
-              title="Owner Inbox (Ctrl+Shift+O)"
+              title="Owner Inbox & Alerts (Ctrl+Shift+O)"
               aria-label="Open owner inbox"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--contrast-muted)]/55 transition-colors hover:text-[var(--accent)]"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--contrast-muted)]/60 transition-colors hover:bg-[var(--contrast-card-bg)] hover:text-[var(--accent)]"
             >
-              <Lock className="h-3 w-3" />
+              <Lock className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              title="Portfolio Admin Login (Ctrl+Shift+A)"
+              aria-label="Open portfolio admin panel"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--contrast-muted)]/60 transition-colors hover:bg-[var(--contrast-card-bg)] hover:text-[var(--accent)]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import {AnimatePresence, motion, MotionConfig} from 'motion/react';
 import {BellRing, X} from 'lucide-react';
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {AdminPortalModal} from './components/AdminPortalModal';
 import {ArchitectureVisualizer} from './components/ArchitectureVisualizer';
 import {ContactSection} from './components/ContactSection';
 import {ExperienceSection} from './components/ExperienceSection';
@@ -23,7 +24,7 @@ import {PortraitGalleryAndEducation} from './components/PortraitGalleryAndEducat
 import {ResumeModal} from './components/ResumeModal';
 import {SkillsMatrix} from './components/SkillsMatrix';
 import {TechVideoShowcase} from './components/TechVideoShowcase';
-import {PORTFOLIO_THEMES} from './data/themes';
+import {PortfolioProvider, usePortfolioData} from './context/PortfolioContext';
 
 const VELOCITY_ITEMS_PRIMARY = [
   'ASP.NET Core .NET 9 & .NET 6',
@@ -65,9 +66,11 @@ function detectDeviceLabel(): string {
 
 let visitBeaconSent = false;
 
-export default function App() {
+function PortfolioShell() {
+  const {activeThemes, defaultThemeId} = usePortfolioData();
   const [resumeOpen, setResumeOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [skillFilterQuery, setSkillFilterQuery] = useState('');
   const [themeIndex, setThemeIndex] = useState(0);
   const [rippleKey, setRippleKey] = useState(0);
@@ -83,13 +86,25 @@ export default function App() {
   const [liveToast, setLiveToast] = useState<string | null>(null);
   const prevCountsRef = useRef<{visits: number; messages: number} | null>(null);
 
-  const activeTheme = PORTFOLIO_THEMES[themeIndex];
+  // Sync theme index whenever Admin configures a new default theme
+  useEffect(() => {
+    const idx = activeThemes.findIndex((t) => t.id === defaultThemeId);
+    if (idx >= 0) {
+      setThemeIndex(idx);
+    }
+  }, [defaultThemeId, activeThemes]);
+
+  const activeTheme = activeThemes[themeIndex % activeThemes.length] ?? activeThemes[0];
   const {behavior} = activeTheme;
 
   useEffect(() => {
     const root = document.documentElement;
     for (const [key, value] of Object.entries(activeTheme.vars)) {
       root.style.setProperty(key, value);
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', activeTheme.vars['--canvas-bg'] || '#09090B');
     }
   }, [activeTheme]);
 
@@ -98,6 +113,10 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('owner') === '1') {
       setAlertsOpen(true);
+      return;
+    }
+    if (params.get('admin') === '1') {
+      setAdminOpen(true);
       return;
     }
 
@@ -133,12 +152,18 @@ export default function App() {
     }).catch(() => {});
   }, []);
 
-  // Private shortcut (Ctrl+Shift+O / Cmd+Shift+O) to open Owner Inbox
+  // Private keyboard shortcuts: Ctrl+Shift+O (Alerts Inbox), Ctrl+Shift+A (Admin Studio)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
-        e.preventDefault();
-        setAlertsOpen((prev) => !prev);
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey) {
+        const key = e.key.toLowerCase();
+        if (key === 'o') {
+          e.preventDefault();
+          setAlertsOpen((prev) => !prev);
+        } else if (key === 'a') {
+          e.preventDefault();
+          setAdminOpen((prev) => !prev);
+        }
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -212,8 +237,16 @@ export default function App() {
   }, [ownerToken, refreshOwnerDashboard]);
 
   function handleCycleTheme() {
-    setThemeIndex((prev) => (prev + 1) % PORTFOLIO_THEMES.length);
+    setThemeIndex((prev) => (prev + 1) % activeThemes.length);
     setRippleKey((prev) => prev + 1);
+  }
+
+  function handleApplyDefaultTheme(themeId: string) {
+    const idx = activeThemes.findIndex((t) => t.id === themeId);
+    if (idx >= 0) {
+      setThemeIndex(idx);
+      setRippleKey((prev) => prev + 1);
+    }
   }
 
   function handleSelectTechFilter(query: string) {
@@ -229,7 +262,11 @@ export default function App() {
       <div className="relative min-h-screen bg-[var(--canvas-bg)] text-[var(--canvas-text)] transition-colors duration-400">
         <ScrollProgressBar />
         <CustomPointerFollower />
-        <Navbar themeIndex={themeIndex} onCycleTheme={handleCycleTheme} />
+        <Navbar
+          themeIndex={themeIndex}
+          onCycleTheme={handleCycleTheme}
+          themes={activeThemes}
+        />
 
         {/* Live Owner Notification Toast when logged in */}
         <AnimatePresence>
@@ -343,6 +380,7 @@ export default function App() {
           onOpenResumeModal={() => setResumeOpen(true)}
           onSelectTechFilter={handleSelectTechFilter}
           onOpenOwnerAlerts={() => setAlertsOpen(true)}
+          onOpenAdmin={() => setAdminOpen(true)}
           videoReelMode={behavior.videoReelMode}
           accentColor={activeTheme.dotColor}
           danceAmplitude={behavior.danceAmplitude}
@@ -363,7 +401,25 @@ export default function App() {
           smtpConfig={smtpConfig}
           onRefreshDashboard={refreshOwnerDashboard}
         />
+        <AdminPortalModal
+          open={adminOpen}
+          onClose={() => setAdminOpen(false)}
+          ownerToken={ownerToken}
+          onSetOwnerToken={setOwnerToken}
+          onApplyDefaultTheme={handleApplyDefaultTheme}
+          lastEmailStatus={lastEmailStatus}
+          smtpConfig={smtpConfig}
+          onRefreshDashboard={refreshOwnerDashboard}
+        />
       </div>
     </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <PortfolioProvider>
+      <PortfolioShell />
+    </PortfolioProvider>
   );
 }

@@ -1,6 +1,6 @@
 import {AnimatePresence, motion} from 'motion/react';
 import {useEffect, useState} from 'react';
-import {EXPERIENCES} from '../data/resumeData';
+import {usePortfolioData} from '../context/PortfolioContext';
 import type {VideoReelMode} from '../data/themes';
 import {calculateDuration, getResumeExperienceSummary} from '../utils/experienceDuration';
 import {AmbientTechVideoReel} from './AmbientTechVideoReel';
@@ -28,21 +28,23 @@ export function ExperienceSection({
   videoReelMode = 'circuit',
   accentColor = '#B91C1C',
 }: ExperienceSectionProps) {
+  const {experiences} = usePortfolioData();
   const [activeIndex, setActiveIndex] = useState(defaultExpIndex);
 
   useEffect(() => {
-    setActiveIndex(defaultExpIndex);
-  }, [defaultExpIndex]);
+    setActiveIndex(Math.min(defaultExpIndex, Math.max(0, experiences.length - 1)));
+  }, [defaultExpIndex, experiences.length]);
 
   const [hoveredExpId, setHoveredExpId] = useState<string | null>(null);
   const liveSummary = getResumeExperienceSummary();
-  const activeExp = EXPERIENCES[activeIndex] ?? EXPERIENCES[0];
+  const activeExp = experiences[activeIndex] ?? experiences[0];
   const activeExpDuration = calculateDuration(
     activeExp.startYear,
     activeExp.startMonth,
     activeExp.endYear,
     activeExp.endMonth
   );
+  const primaryCompanies = Array.from(new Set(experiences.map((e) => e.company))).join(' · ');
 
   return (
     <section
@@ -69,7 +71,7 @@ export function ExperienceSection({
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[var(--contrast-muted)]">
             {liveSummary.fullTimeDds.yearsMonthsShort} years of full-time engineering (Apr 2023 –
-            Present) plus 1 year of IT internship (Apr 2022 – Apr 2023) at Pranam IT Solution.
+            Present) plus 1 year of IT internship (Apr 2022 – Apr 2023) · {primaryCompanies}.
           </p>
         </RevealBlock>
 
@@ -115,9 +117,9 @@ export function ExperienceSection({
                   </div>
                 </div>
 
-                {/* All 3 Chapter Portrait Switcher Thumbnails */}
+                {/* Chapter Portrait Switcher Thumbnails */}
                 <div className="mt-4 grid grid-cols-3 gap-2.5">
-                  {EXPERIENCES.map((exp, idx) => {
+                  {experiences.map((exp, idx) => {
                     const isSelected = idx === activeIndex;
                     return (
                       <button
@@ -141,7 +143,7 @@ export function ExperienceSection({
                             {exp.index}
                           </span>
                           <span className="block truncate text-[11px] font-semibold text-[var(--contrast-text)]">
-                            {exp.id === 'layja' ? 'LayJa' : exp.id === 'dds' ? 'Dental DSS' : 'Intern'}
+                            {exp.projectTitle}
                           </span>
                         </div>
                       </button>
@@ -179,7 +181,7 @@ export function ExperienceSection({
 
           {/* Right Column: Interactive Career Chapters */}
           <div className="space-y-8 lg:col-span-7">
-            {EXPERIENCES.map((exp, idx) => {
+            {experiences.map((exp, idx) => {
               const isActive = idx === activeIndex;
               const isHoveredCard = hoveredExpId === exp.id;
               const roleDuration = calculateDuration(

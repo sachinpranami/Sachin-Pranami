@@ -1,19 +1,11 @@
 import {AnimatePresence, motion} from 'motion/react';
 import {Search, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import {SKILL_DOMAINS} from '../data/resumeData';
+import {usePortfolioData} from '../context/PortfolioContext';
 import {DanceFloat, EASE_EDITORIAL, RevealBlock, SpotlightSurface} from './MotionPrimitives';
 import {TechLogo} from './TechLogo';
 
 import type {SkillFilterMode} from '../data/themes';
-
-const FILTER_TABS: Array<{id: SkillFilterMode; label: string}> = [
-  {id: 'all', label: 'All 10 Domains'},
-  {id: 'backend', label: 'Backend & Data'},
-  {id: 'frontend', label: 'Frontend & Patterns'},
-  {id: 'security', label: 'Security & Healthcare'},
-  {id: 'devops', label: 'Testing, DevOps & AI'},
-];
 
 interface SkillsMatrixProps {
   externalQuery?: string;
@@ -30,8 +22,20 @@ export function SkillsMatrix({
   danceAmplitude = 3.5,
   danceDuration = 4.2,
 }: SkillsMatrixProps) {
+  const {skillDomains} = usePortfolioData();
   const [activeFilter, setActiveFilter] = useState<SkillFilterMode>(defaultFilter);
   const [query, setQuery] = useState('');
+
+  const filterTabs: Array<{id: SkillFilterMode; label: string}> = useMemo(
+    () => [
+      {id: 'all', label: `All ${skillDomains.length} Domains`},
+      {id: 'backend', label: 'Backend & Data'},
+      {id: 'frontend', label: 'Frontend & Patterns'},
+      {id: 'security', label: 'Security & Healthcare'},
+      {id: 'devops', label: 'Testing, DevOps & AI'},
+    ],
+    [skillDomains.length]
+  );
 
   useEffect(() => {
     setActiveFilter(defaultFilter);
@@ -46,7 +50,7 @@ export function SkillsMatrix({
 
   const filteredDomains = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SKILL_DOMAINS.filter((domain) => {
+    return skillDomains.filter((domain) => {
       const groupMatch = activeFilter === 'all' || domain.group === activeFilter;
       if (!groupMatch) return false;
       if (!q) return true;
@@ -55,7 +59,7 @@ export function SkillsMatrix({
         domain.items.some((item) => item.toLowerCase().includes(q))
       );
     });
-  }, [activeFilter, query]);
+  }, [activeFilter, query, skillDomains]);
 
   return (
     <section
@@ -113,7 +117,7 @@ export function SkillsMatrix({
           aria-label="Filter technical skill categories"
           className="mt-6 flex flex-wrap items-center gap-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--canvas-bg)] p-1.5"
         >
-          {FILTER_TABS.map((tab) => {
+          {filterTabs.map((tab) => {
             const isActive = activeFilter === tab.id;
             return (
               <button
@@ -214,7 +218,7 @@ export function SkillsMatrix({
               No skill domains matched &ldquo;{query}&rdquo;
             </p>
             <p className="mt-1 text-sm text-[var(--card-muted)]">
-              Try clearing the search query or switching back to All 10 Domains.
+              Try clearing the search query or switching back to All {skillDomains.length} Domains.
             </p>
             <button
               type="button"

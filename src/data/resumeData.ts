@@ -78,7 +78,7 @@ export const PROFILE = {
   portfolioUrl: 'https://sachinportfolio-two.vercel.app',
   resumePdfUrl: '/assets/aistudio/PranamiSachinResume_c8055e93.pdf',
   summary:
-    `Full-Stack .NET & Angular Software Engineer with ${LIVE_EXP.fullTimeDds.yearsMonthsShort} years of full-time production experience and +1 year IT internship since Apr 2022. Specializing in .NET 9, .NET 6, Angular, EF Core, Dapper, CQRS with MediatR, JWT/RBAC security, Microsoft RulesEngine, SQL Server & PostgreSQL tuning, IIS deployments, and GitLab/GitHub CI/CD.`,
+    'I’m a Full-Stack .NET & Angular Software Engineer with 3.8+ years of production experience, specializing in scalable backend systems, REST APIs, modern web applications, and database optimization. I build secure, high-performance solutions using C#, ASP.NET Core, Angular, SQL Server, PostgreSQL, and modern architectural patterns.',
 };
 
 export const HERO_METRICS = [
@@ -174,8 +174,8 @@ export const EXPERIENCES: ExperienceItem[] = [
       'GitLab',
     ],
     techLogos: ['csharp', 'dotnet', 'efcore', 'dapper', 'sqlserver', 'rulesengine', 'jwt', 'pdf', 'iis', 'gitlab', 'serilog', 'ai'],
-    portrait: '/assets/aistudio/15-buttoning-jacket-pose-bw_880a1c44.jpg',
-    portraitAlt: 'Pranami Sachin formal monochrome studio portrait adjusting suit jacket',
+    portrait: '/assets/aistudio/image_67e03632.png',
+    portraitAlt: 'Pranami Sachin full-length monochrome studio portrait in dark waistcoat inside glass office',
   },
   {
     id: 'intern',
@@ -592,11 +592,11 @@ export const PORTRAITS: PortraitItem[] = [
   },
   {
     id: 'jacket',
-    src: '/assets/aistudio/15-buttoning-jacket-pose-bw_880a1c44.jpg',
-    title: 'Precision & Readiness',
+    src: '/assets/aistudio/image_67e03632.png',
+    title: 'Executive Office Presence',
     caption:
-      'Tailored studio study symbolizing rigorous validation, clean architecture, and production readiness.',
-    framing: 'Upper Body · Key Light · Monochrome',
+      'Monochrome full-length portrait inside a modern glass studio—reflecting production engineering discipline and clean architecture.',
+    framing: 'Full-Length · Studio Light · Monochrome',
     aspectClass: 'aspect-[3/4]',
   },
   {

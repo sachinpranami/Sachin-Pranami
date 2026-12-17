@@ -529,12 +529,12 @@ export function OwnerAlertsModal({
                     </div>
                   </div>
 
-                  {/* Free Email / Telegram / Discord Setup Banner */}
+                  {/* Email Alerts Setup Banner */}
                   <div className="rounded-xl border border-[var(--card-border)] bg-[var(--canvas-bg)] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="text-xs">
                         <span className="font-semibold text-[var(--card-text)]">
-                          Free Email &amp; Mobile Alerts:
+                          Email Alerts:
                         </span>{' '}
                         <span className="text-[var(--card-muted)]">
                           Gmail SMTP (
@@ -543,8 +543,7 @@ export function OwnerAlertsModal({
                               ? 'Active · Secrets'
                               : 'Active · Connected'
                             : 'Not Connected'}
-                          ), Discord ({status?.emailChannels.webhook ? 'Active' : 'Optional'}),
-                          Telegram ({status?.emailChannels.telegram ? 'Active' : 'Optional'})
+                          )
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-3">
@@ -635,15 +634,6 @@ export function OwnerAlertsModal({
                             )}
                           </div>
                         </form>
-
-                        <p>
-                          <strong className="text-[var(--card-text)]">
-                            Optional Telegram / Discord Push:
-                          </strong>{' '}
-                          You can also set <code>DISCORD_WEBHOOK_URL</code> or{' '}
-                          <code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_CHAT_ID</code> in
-                          environment secrets for mobile push alerts.
-                        </p>
                       </div>
                     )}
                   </div>

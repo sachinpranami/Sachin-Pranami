@@ -1,7 +1,7 @@
 import {AnimatePresence, motion} from 'motion/react';
 import {ChevronLeft, ChevronRight, Maximize2, X} from 'lucide-react';
 import {useEffect, useState} from 'react';
-import {EDUCATION, PORTRAITS, PROFILE} from '../data/resumeData';
+import {usePortfolioData} from '../context/PortfolioContext';
 import type {VideoReelMode} from '../data/themes';
 import {AmbientTechVideoReel} from './AmbientTechVideoReel';
 import {
@@ -27,14 +27,15 @@ export function PortraitGalleryAndEducation({
   videoReelMode = 'orbital',
   accentColor = '#B91C1C',
 }: PortraitGalleryAndEducationProps) {
+  const {portraits, profile, education} = usePortfolioData();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [expandedIndex, setExpandedIndex] = useState<number>(
-    defaultGalleryIdx % PORTRAITS.length
+    defaultGalleryIdx % portraits.length
   );
 
   useEffect(() => {
-    setExpandedIndex(defaultGalleryIdx % PORTRAITS.length);
-  }, [defaultGalleryIdx]);
+    setExpandedIndex(defaultGalleryIdx % portraits.length);
+  }, [defaultGalleryIdx, portraits.length]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -44,20 +45,20 @@ export function PortraitGalleryAndEducation({
         setLightboxIndex(null);
       } else if (e.key === 'ArrowRight') {
         setLightboxIndex((prev) =>
-          prev === null ? 0 : (prev + 1) % PORTRAITS.length
+          prev === null ? 0 : (prev + 1) % portraits.length
         );
       } else if (e.key === 'ArrowLeft') {
         setLightboxIndex((prev) =>
-          prev === null ? 0 : (prev - 1 + PORTRAITS.length) % PORTRAITS.length
+          prev === null ? 0 : (prev - 1 + portraits.length) % portraits.length
         );
       }
     }
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [lightboxIndex]);
+  }, [lightboxIndex, portraits.length]);
 
-  const activePortrait = lightboxIndex !== null ? PORTRAITS[lightboxIndex] : null;
+  const activePortrait = lightboxIndex !== null ? portraits[lightboxIndex] : null;
 
   return (
     <section
@@ -83,7 +84,7 @@ export function PortraitGalleryAndEducation({
 
         {/* Desktop Interactive Expanding Accordion Strip (>= lg) */}
         <div className="mt-10 hidden h-[480px] gap-3 lg:flex">
-          {PORTRAITS.map((item, idx) => {
+          {portraits.map((item, idx) => {
             const isExpanded = expandedIndex === idx;
             return (
               <motion.div
@@ -127,7 +128,7 @@ export function PortraitGalleryAndEducation({
 
         {/* Tablet & Mobile Responsive Grid (< lg) */}
         <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3 lg:hidden">
-          {PORTRAITS.map((item, idx) => (
+          {portraits.map((item, idx) => (
             <RevealBlock key={`mob-${item.id}`} delay={idx * 0.04}>
               <div className="relative aspect-[3/4] w-full">
                 <PortraitFrame
@@ -161,13 +162,13 @@ export function PortraitGalleryAndEducation({
                     Education &amp; Academic Degree
                   </p>
                   <h3 className="mt-2 font-display text-2xl font-bold text-[var(--contrast-text)]">
-                    {EDUCATION.degree}
+                    {education.degree}
                   </h3>
                   <p className="mt-1 text-base text-[var(--contrast-muted)]">
-                    {EDUCATION.institution}
+                    {education.institution}
                   </p>
                   <p className="mt-2 font-mono text-xs tabular-nums text-[var(--contrast-muted)]">
-                    {EDUCATION.period}
+                    {education.period}
                   </p>
                 </div>
 
@@ -175,25 +176,25 @@ export function PortraitGalleryAndEducation({
                   <div>
                     <p className="text-xs font-mono text-[var(--contrast-muted)]">Languages</p>
                     <p className="mt-1 text-sm font-medium text-[var(--contrast-text)]">
-                      {EDUCATION.languages.join(' · ')}
+                      {education.languages.join(' · ')}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs font-mono text-[var(--contrast-muted)]">Date of Birth</p>
                     <p className="mt-1 text-sm font-medium tabular-nums text-[var(--contrast-text)]">
-                      {EDUCATION.dateOfBirth}
+                      {education.dateOfBirth}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs font-mono text-[var(--contrast-muted)]">Marital Status</p>
                     <p className="mt-1 text-sm font-medium text-[var(--contrast-text)]">
-                      {EDUCATION.maritalStatus}
+                      {education.maritalStatus}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs font-mono text-[var(--contrast-muted)]">Base Location</p>
                     <p className="mt-1 text-sm font-medium text-[var(--contrast-text)]">
-                      {PROFILE.location}
+                      {profile.location}
                     </p>
                   </div>
                 </div>
@@ -228,10 +229,10 @@ export function PortraitGalleryAndEducation({
               <div className="flex items-center justify-between gap-4 border-b border-zinc-800 px-5 py-3.5">
                 <div>
                   <p className="font-display text-base font-semibold text-white">
-                    {PROFILE.name}
+                    {profile.name}
                   </p>
                   <p className="text-xs font-mono text-zinc-400">
-                    {lightboxIndex + 1} / {PORTRAITS.length}
+                    {lightboxIndex + 1} / {portraits.length}
                   </p>
                 </div>
 
@@ -258,7 +259,7 @@ export function PortraitGalleryAndEducation({
                   aria-label="Previous portrait"
                   onClick={() =>
                     setLightboxIndex(
-                      (lightboxIndex - 1 + PORTRAITS.length) % PORTRAITS.length
+                      (lightboxIndex - 1 + portraits.length) % portraits.length
                     )
                   }
                   className="absolute top-1/2 left-3 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-zinc-700 bg-black/75 text-zinc-100 transition-all hover:scale-105 hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -270,7 +271,7 @@ export function PortraitGalleryAndEducation({
                   type="button"
                   aria-label="Next portrait"
                   onClick={() =>
-                    setLightboxIndex((lightboxIndex + 1) % PORTRAITS.length)
+                    setLightboxIndex((lightboxIndex + 1) % portraits.length)
                   }
                   className="absolute top-1/2 right-3 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-zinc-700 bg-black/75 text-zinc-100 transition-all hover:scale-105 hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >

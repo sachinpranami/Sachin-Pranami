@@ -1,7 +1,7 @@
 import {ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, FileText} from 'lucide-react';
 import {motion} from 'motion/react';
 import {useEffect, useState} from 'react';
-import {HERO_METRICS, PORTRAITS, PROFILE} from '../data/resumeData';
+import {usePortfolioData} from '../context/PortfolioContext';
 import type {DeckSpreadStyle, ThemeBehavior} from '../data/themes';
 import {AmbientTechVideoReel} from './AmbientTechVideoReel';
 import {
@@ -72,30 +72,31 @@ export function HeroSection({
   behavior,
   accentColor,
 }: HeroSectionProps) {
+  const {profile, heroMetrics, portraits, skillDomains} = usePortfolioData();
   const [frontIndex, setFrontIndex] = useState(
-    behavior.heroPortraitIndex % PORTRAITS.length
+    behavior.heroPortraitIndex % portraits.length
   );
   const [deckHovered, setDeckHovered] = useState(false);
   const [hoveredDockIdx, setHoveredDockIdx] = useState<number | null>(null);
 
   useEffect(() => {
-    setFrontIndex(behavior.heroPortraitIndex % PORTRAITS.length);
-  }, [behavior.heroPortraitIndex]);
+    setFrontIndex(behavior.heroPortraitIndex % portraits.length);
+  }, [behavior.heroPortraitIndex, portraits.length]);
 
   useEffect(() => {
     if (!behavior.autoCycleDeckMs || deckHovered) return;
     const timer = setInterval(() => {
-      setFrontIndex((prev) => (prev + 1) % PORTRAITS.length);
+      setFrontIndex((prev) => (prev + 1) % portraits.length);
     }, behavior.autoCycleDeckMs);
     return () => clearInterval(timer);
-  }, [behavior.autoCycleDeckMs, deckHovered]);
+  }, [behavior.autoCycleDeckMs, deckHovered, portraits.length]);
 
   function cycleNext() {
-    setFrontIndex((prev) => (prev + 1) % PORTRAITS.length);
+    setFrontIndex((prev) => (prev + 1) % portraits.length);
   }
 
   function cyclePrev() {
-    setFrontIndex((prev) => (prev - 1 + PORTRAITS.length) % PORTRAITS.length);
+    setFrontIndex((prev) => (prev - 1 + portraits.length) % portraits.length);
   }
 
   return (
@@ -195,7 +196,7 @@ export function HeroSection({
               transition={{duration: 0.55, delay: 0.32, ease: EASE_EDITORIAL}}
               className="mt-6 max-w-2xl text-[15px] leading-relaxed text-[var(--canvas-muted)] sm:text-base"
             >
-              {PROFILE.summary}
+              {profile.summary}
             </motion.p>
 
             {/* Clean Unboxed Metadata */}
@@ -205,24 +206,24 @@ export function HeroSection({
               transition={{duration: 0.48, delay: 0.4, ease: EASE_EDITORIAL}}
               className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono text-[var(--canvas-muted)]"
             >
-              <span>{PROFILE.location}</span>
+              <span>{profile.location}</span>
               <span aria-hidden="true" className="opacity-50">
                 ·
               </span>
               <a
-                href={`mailto:${PROFILE.email}`}
+                href={`mailto:${profile.email}`}
                 className="transition-colors hover:text-[var(--accent)]"
               >
-                {PROFILE.email}
+                {profile.email}
               </a>
               <span aria-hidden="true" className="opacity-50">
                 ·
               </span>
               <a
-                href={`tel:${PROFILE.phone.replace(/\s+/g, '')}`}
+                href={`tel:${profile.phone.replace(/\s+/g, '')}`}
                 className="tabular-nums transition-colors hover:text-[var(--accent)]"
               >
-                {PROFILE.phone}
+                {profile.phone}
               </a>
             </motion.div>
 
@@ -235,7 +236,7 @@ export function HeroSection({
             >
               <MagneticWrap>
                 <a
-                  href={PROFILE.resumePdfUrl}
+                  href={profile.resumePdfUrl}
                   download="Pranami_Sachin_Resume.pdf"
                   className="group inline-flex min-h-[46px] items-center gap-2.5 rounded-lg bg-[var(--btn-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-text)] transition-all duration-200 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 >
@@ -256,7 +257,7 @@ export function HeroSection({
               </MagneticWrap>
 
               <a
-                href={PROFILE.linkedinUrl}
+                href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex min-h-[44px] items-center gap-1.5 px-2 py-2 text-sm font-semibold text-[var(--canvas-text)] transition-colors duration-200 hover:text-[var(--accent)] whitespace-nowrap shrink-0"
@@ -280,15 +281,15 @@ export function HeroSection({
                 onMouseLeave={() => setDeckHovered(false)}
                 className="relative mx-auto h-[420px] w-full max-w-[390px] sm:h-[490px] sm:max-w-[430px]"
               >
-                {PORTRAITS.map((portrait, idx) => {
-                  const offset = (idx - frontIndex + PORTRAITS.length) % PORTRAITS.length;
+                {portraits.map((portrait, idx) => {
+                  const offset = (idx - frontIndex + portraits.length) % portraits.length;
                   const isFront = offset === 0;
                   const {x, y, rotate, scale} = getDeckCardTransform(
                     offset,
                     deckHovered,
                     behavior.deckSpreadStyle
                   );
-                  const zIndex = PORTRAITS.length - offset;
+                  const zIndex = portraits.length - offset;
 
                   return (
                     <motion.div
@@ -333,7 +334,7 @@ export function HeroSection({
                       />
                       <div className="pointer-events-none absolute right-5 bottom-4 left-5 flex items-center justify-end">
                         <span className="font-mono text-xs tabular-nums text-[var(--accent)]">
-                          0{idx + 1} / 0{PORTRAITS.length}
+                          0{idx + 1} / 0{portraits.length}
                         </span>
                       </div>
                     </motion.div>
@@ -382,7 +383,7 @@ export function HeroSection({
             {/* Minimal Portrait Stepper */}
             <div className="mx-auto mt-6 flex max-w-[430px] items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                {PORTRAITS.map((portrait, idx) => (
+                {portraits.map((portrait, idx) => (
                   <button
                     key={portrait.id}
                     type="button"
@@ -425,9 +426,9 @@ export function HeroSection({
           transition={{duration: 0.55, delay: 0.54, ease: EASE_EDITORIAL}}
           className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {HERO_METRICS.map((metric, idx) => (
+          {heroMetrics.map((metric, idx) => (
             <DanceFloat
-              key={metric.label}
+              key={`${metric.label}-${idx}`}
               active
               delay={idx * 0.25}
               amplitude={behavior.danceAmplitude * 0.65}
@@ -462,7 +463,7 @@ export function HeroSection({
               href="#skills"
               className="text-xs font-mono font-semibold text-[var(--accent)] transition-colors hover:opacity-80"
             >
-              View all 10 skill domains →
+              View all {skillDomains.length} skill domains →
             </a>
           </div>
 

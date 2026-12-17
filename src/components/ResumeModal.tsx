@@ -1,7 +1,7 @@
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowDownToLine, X} from 'lucide-react';
 import {useEffect} from 'react';
-import {EDUCATION, EXPERIENCES, PROFILE, SKILL_DOMAINS} from '../data/resumeData';
+import {usePortfolioData} from '../context/PortfolioContext';
 import {calculateDuration, getResumeExperienceSummary} from '../utils/experienceDuration';
 import {EASE_EDITORIAL} from './MotionPrimitives';
 
@@ -11,6 +11,7 @@ interface ResumeModalProps {
 }
 
 export function ResumeModal({open, onClose}: ResumeModalProps) {
+  const {profile, experiences, skillDomains, education} = usePortfolioData();
   useEffect(() => {
     if (!open) return;
     function handleKey(e: KeyboardEvent) {
@@ -45,15 +46,15 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--card-border)] px-6 py-4">
               <div>
                 <h2 className="font-display text-lg font-bold text-[var(--card-text)]">
-                  {PROFILE.name} — Curriculum Vitae
+                  {profile.name} — Curriculum Vitae
                 </h2>
                 <p className="text-xs font-mono text-[var(--card-muted)]">
-                  {PROFILE.title} · {PROFILE.specialty}
+                  {profile.title} · {profile.specialty}
                 </p>
               </div>
               <div className="flex items-center gap-3">
                 <a
-                  href={PROFILE.resumePdfUrl}
+                  href={profile.resumePdfUrl}
                   download="Pranami_Sachin_Resume.pdf"
                   className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[var(--btn-bg)] px-4 py-1.5 text-xs font-semibold text-[var(--btn-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
                 >
@@ -73,10 +74,10 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
 
             <div className="overflow-y-auto px-6 py-6 sm:px-8 space-y-8">
               <div className="border-b border-[var(--card-border)] pb-5 text-xs font-mono text-[var(--card-muted)] leading-relaxed">
-                <span>{PROFILE.phone}</span> · <span>{PROFILE.email}</span> ·{' '}
-                <span>{PROFILE.location}</span>
+                <span>{profile.phone}</span> · <span>{profile.email}</span> ·{' '}
+                <span>{profile.location}</span>
                 <br />
-                <span>{PROFILE.linkedinLabel}</span> · <span>{PROFILE.portfolioLabel}</span>
+                <span>{profile.linkedinLabel}</span> · <span>{profile.portfolioLabel}</span>
               </div>
 
               <div>
@@ -84,7 +85,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   Profile Summary
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--card-muted)]">
-                  {PROFILE.summary}
+                  {profile.summary}
                 </p>
               </div>
 
@@ -93,7 +94,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   Work Experience &amp; Projects · {getResumeExperienceSummary().totalCareer.label} Total
                 </h3>
                 <div className="mt-4 space-y-6">
-                  {EXPERIENCES.map((exp) => {
+                  {experiences.map((exp) => {
                     const dur = calculateDuration(
                       exp.startYear,
                       exp.startMonth,
@@ -138,7 +139,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   Technical Skills
                 </h3>
                 <div className="mt-3 divide-y divide-[var(--card-border)] border-y border-[var(--card-border)]">
-                  {SKILL_DOMAINS.map((skill) => (
+                  {skillDomains.map((skill) => (
                     <div
                       key={skill.id}
                       className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-12"
@@ -160,15 +161,15 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                 </h3>
                 <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-bold text-[var(--card-text)]">
-                    {EDUCATION.degree} — {EDUCATION.institution}
+                    {education.degree} — {education.institution}
                   </p>
                   <span className="font-mono text-xs tabular-nums text-[var(--card-muted)]">
-                    {EDUCATION.period}
+                    {education.period}
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-[var(--card-muted)]">
-                  Languages: {EDUCATION.languages.join(', ')} · Date of Birth:{' '}
-                  {EDUCATION.dateOfBirth} · Marital Status: {EDUCATION.maritalStatus}
+                  Languages: {education.languages.join(', ')} · Date of Birth:{' '}
+                  {education.dateOfBirth} · Marital Status: {education.maritalStatus}
                 </p>
               </div>
             </div>

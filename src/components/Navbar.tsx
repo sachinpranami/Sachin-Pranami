@@ -1,7 +1,7 @@
 import {AnimatePresence, motion} from 'motion/react';
 import {Menu, X} from 'lucide-react';
 import {useState} from 'react';
-import {PORTFOLIO_THEMES} from '../data/themes';
+import {PORTFOLIO_THEMES, type PortfolioTheme} from '../data/themes';
 import {EASE_EDITORIAL, MagneticWrap} from './MotionPrimitives';
 import {BrandMonogram} from './TechLogo';
 
@@ -16,12 +16,13 @@ const NAV_LINKS = [
 interface NavbarProps {
   themeIndex: number;
   onCycleTheme: () => void;
+  themes?: PortfolioTheme[];
 }
 
-export function Navbar({themeIndex, onCycleTheme}: NavbarProps) {
+export function Navbar({themeIndex, onCycleTheme, themes = PORTFOLIO_THEMES}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
-  const activeTheme = PORTFOLIO_THEMES[themeIndex];
+  const activeTheme = themes[themeIndex % themes.length] ?? themes[0];
 
   return (
     <header className="sticky top-3 z-40 px-3 sm:px-6">
@@ -79,8 +80,8 @@ export function Navbar({themeIndex, onCycleTheme}: NavbarProps) {
               onClick={onCycleTheme}
               whileHover={{scale: 1.25}}
               whileTap={{scale: 0.85}}
-              title={`${activeTheme.name} (${themeIndex + 1}/5)`}
-              aria-label={`Switch portfolio theme (${themeIndex + 1} of 5)`}
+              title={`${activeTheme.name} (${(themeIndex % themes.length) + 1}/${themes.length})`}
+              aria-label={`Switch portfolio theme (${(themeIndex % themes.length) + 1} of ${themes.length})`}
               className="group relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <span

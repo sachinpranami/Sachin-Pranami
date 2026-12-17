@@ -11,7 +11,7 @@ import {
   Send,
 } from 'lucide-react';
 import {useState} from 'react';
-import {PROFILE} from '../data/resumeData';
+import {usePortfolioData} from '../context/PortfolioContext';
 import type {VideoReelMode} from '../data/themes';
 import {AmbientTechVideoReel} from './AmbientTechVideoReel';
 import {DanceFloat, MagneticWrap, RevealBlock, SpotlightSurface} from './MotionPrimitives';
@@ -44,6 +44,7 @@ export function ContactSection({
   videoReelMode = 'prism',
   accentColor = '#B91C1C',
 }: ContactSectionProps) {
+  const {profile} = usePortfolioData();
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
   const [senderName, setSenderName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
@@ -103,11 +104,11 @@ export function ContactSection({
     const body = encodeURIComponent(
       `Name: ${senderName || 'Visitor'}\nEmail: ${senderEmail || 'Not provided'}\n\n${message}`
     );
-    return `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    return `mailto:${profile.email}?subject=${subject}&body=${body}`;
   }
 
   function buildWhatsAppHref(useFormText = true): string {
-    const digits = PROFILE.phone.replace(/\D/g, '');
+    const digits = profile.phone.replace(/\D/g, '');
     const customMsg = useFormText ? message.trim() : '';
     const text = customMsg
       ? `Hello Sachin!${senderName.trim() ? ` I'm ${senderName.trim()}.` : ''} (${topic})\n\n${customMsg}`
@@ -158,16 +159,16 @@ export function ContactSection({
                         <div className="min-w-0">
                           <p className="text-xs font-mono text-[var(--card-muted)]">Email</p>
                           <a
-                            href={`mailto:${PROFILE.email}`}
+                            href={`mailto:${profile.email}`}
                             className="block truncate text-sm font-semibold text-[var(--card-text)] transition-colors hover:text-[var(--accent)]"
                           >
-                            {PROFILE.email}
+                            {profile.email}
                           </a>
                         </div>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleCopy(PROFILE.email, 'email')}
+                        onClick={() => handleCopy(profile.email, 'email')}
                         className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--canvas-bg)] px-3 text-xs font-semibold text-[var(--card-text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap shrink-0"
                       >
                         {copiedField === 'email' ? (
@@ -200,10 +201,10 @@ export function ContactSection({
                         <div className="min-w-0">
                           <p className="text-xs font-mono text-[var(--card-muted)]">Phone</p>
                           <a
-                            href={`tel:${PROFILE.phone.replace(/\s+/g, '')}`}
+                            href={`tel:${profile.phone.replace(/\s+/g, '')}`}
                             className="block truncate text-sm font-semibold tabular-nums text-[var(--card-text)] transition-colors hover:text-[var(--accent)]"
                           >
-                            {PROFILE.phone}
+                            {profile.phone}
                           </a>
                         </div>
                       </div>
@@ -219,7 +220,7 @@ export function ContactSection({
                         </a>
                         <button
                           type="button"
-                          onClick={() => handleCopy(PROFILE.phone, 'phone')}
+                          onClick={() => handleCopy(profile.phone, 'phone')}
                           className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--canvas-bg)] px-3 text-xs font-semibold text-[var(--card-text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap shrink-0"
                         >
                           {copiedField === 'phone' ? (
@@ -252,7 +253,7 @@ export function ContactSection({
                       <div>
                         <p className="text-xs font-mono text-[var(--card-muted)]">Location</p>
                         <p className="text-sm font-semibold text-[var(--card-text)]">
-                          {PROFILE.location}
+                          {profile.location}
                         </p>
                       </div>
                     </div>
@@ -264,7 +265,7 @@ export function ContactSection({
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <MagneticWrap>
                 <a
-                  href={PROFILE.resumePdfUrl}
+                  href={profile.resumePdfUrl}
                   download="Pranami_Sachin_Resume.pdf"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--btn-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-text)] transition-all duration-200 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] whitespace-nowrap shrink-0"
                 >
@@ -274,7 +275,7 @@ export function ContactSection({
               </MagneticWrap>
 
               <a
-                href={PROFILE.linkedinUrl}
+                href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold text-[var(--card-text)] transition-colors hover:border-[var(--accent)] whitespace-nowrap shrink-0"
@@ -284,7 +285,7 @@ export function ContactSection({
               </a>
 
               <a
-                href={PROFILE.portfolioUrl}
+                href={profile.portfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold text-[var(--card-text)] transition-colors hover:border-[var(--accent)] whitespace-nowrap shrink-0"
@@ -305,8 +306,8 @@ export function ContactSection({
                   Message Sent Directly
                 </h3>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--card-muted)]">
-                  Thank you for reaching out. Your message has been delivered to Pranami Sachin&apos;s
-                  inbox ({PROFILE.email}).
+                  Thank you for reaching out. Your message has been delivered to {profile.name}&apos;s
+                  inbox ({profile.email}).
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <button
@@ -325,7 +326,7 @@ export function ContactSection({
                     Send a Direct Message
                   </h3>
                   <p className="mt-1 text-xs text-[var(--card-muted)]">
-                    Delivers directly to {PROFILE.email}. Pick a quick template or write below.
+                    Delivers directly to {profile.email}. Pick a quick template or write below.
                   </p>
 
                   {/* 1-Click Quick Compose Starters */}
