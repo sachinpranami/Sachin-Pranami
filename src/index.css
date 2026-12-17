@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --canvas-bg: #f7f6f2;
+  --canvas-text: #111216;
+  --canvas-muted: #52555e;
+  --canvas-border: #e2e0d8;
+  --card-bg: #ffffff;
+  --card-text: #111216;
+  --card-muted: #52555e;
+  --card-border: #e2e0d8;
+  --contrast-bg: #111216;
+  --contrast-card-bg: #181a20;
+  --contrast-text: #f8f8fa;
+  --contrast-muted: #a1a6b3;
+  --contrast-border: #272a34;
+  --accent: #b91c1c;
+  --accent-hover: #991b1b;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(185, 28, 28, 0.11);
+  --btn-bg: #111216;
+  --btn-text: #ffffff;
+  --grid-line: rgba(17, 18, 22, 0.05);
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas-bg);
+    color: var(--canvas-text);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.35s ease;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--canvas-bg);
+    color: var(--canvas-text);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
